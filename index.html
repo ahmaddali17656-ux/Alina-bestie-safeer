@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>1 Year of Friendship — Safeer & Alina</title>
+<style>
+  :root{
+    --void:#050507;
+    --panel:#0c0c14;
+    --panel-2:#111119;
+    --gold:#d4af37;
+    --gold-pale:#f6e7b4;
+    --gold-deep:#8a6a1f;
+    --gold-glow:rgba(212,175,55,.55);
+    --ink:#efe6d8;
+    --ink-dim:#a89f8f;
+    --serif: Georgia, "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:var(--sans);
+    overflow-x:hidden;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  ::selection{ background:var(--gold); color:#0a0a0a; }
+
+  /* ============ SHARED BACKDROP (stars) ============ */
+  #skyCanvas{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:0; pointer-events:none;
+    background:
+      radial-gradient(ellipse at 50% -10%, #14101c 0%, var(--void) 55%),
+      var(--void);
+  }
+
+  #heartsLayer, #confettiCanvas{
+    position:fixed; inset:0; width:100%; height:100%;
+    z-index:1; pointer-events:none;
+  }
+
+  /* ============ LOADER ============ */
+  #loader{
+    position:fixed; inset:0; z-index:100;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    background:var(--void);
+    transition:opacity 1.2s ease, visibility 1.2s ease;
+  }
+  #loader.hide{ opacity:0; visibility:hidden; }
+
+  .loader-names{
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:clamp(1.3rem, 5vw, 2.2rem);
+    letter-spacing:.04em;
+    color:var(--gold-pale);
+    opacity:0;
+    animation: fadeUp 1.4s ease .3s forwards;
+    text-align:center;
+    padding:0 1.5rem;
+  }
+  .loader-sub{
+    margin-top:.8rem;
+    font-size:.72rem;
+    letter-spacing:.42em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    opacity:0;
+    animation: fadeUp 1.4s ease .9s forwards;
+  }
+  .loader-bar-track{
+    margin-top:3rem;
+    width:min(220px, 60vw);
+    height:1px;
+    background:rgba(212,175,55,.18);
+    position:relative;
+    overflow:hidden;
+    opacity:0;
+    animation: fadeUp 1.2s ease 1.3s forwards;
+  }
+  .loader-bar-fill{
+    position:absolute; left:0; top:0; height:100%; width:0%;
+    background:linear-gradient(90deg, transparent, var(--gold), var(--gold-pale));
+    animation: fillBar 5.5s cubic-bezier(.4,0,.2,1) forwards;
+    animation-delay:1.4s;
+  }
+  .loader-glyph{
+    font-size:1.6rem;
+    margin-bottom:1.4rem;
+    opacity:0;
+    animation: fadeUp 1.2s ease 0s forwards, spinGlow 6s linear infinite;
+    filter:drop-shadow(0 0 12px var(--gold-glow));
+  }
+
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes fillBar{ to{ width:100%; } }
+  @keyframes spinGlow{
+    0%,100%{ filter:drop-shadow(0 0 8px var(--gold-glow)); }
+    50%{ filter:drop-shadow(0 0 20px var(--gold-glow)); }
+  }
+
+  /* ============ LAYOUT ============ */
+  main{ position:relative; z-index:2; }
+
+  section{
+    min-height:100vh;
+    width:100%;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:6vh 6vw;
+    position:relative;
+    text-align:center;
+  }
+
+  .eyebrow{
+    font-size:.68rem;
+    letter-spacing:.5em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    margin-bottom:1.4rem;
+  }
+
+  /* ============ HERO ============ */
+  #hero{ opacity:0; animation: fadeUp 1.6s ease .2s forwards; }
+  #hero.leaving{ animation: heroExit 1s ease forwards; }
+  @keyframes heroExit{ to{ opacity:0; transform:translateY(-30px) scale(.97); filter:blur(6px); } }
+
+  .hero-title{
+    font-family:var(--serif);
+    font-weight:400;
+    font-size:clamp(2.2rem, 8vw, 4.6rem);
+    line-height:1.15;
+    letter-spacing:.01em;
+    background:linear-gradient(180deg, var(--gold-pale) 10%, var(--gold) 55%, var(--gold-deep) 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    text-shadow:0 0 40px rgba(212,175,55,.25);
+    animation: titleGlow 4.5s ease-in-out infinite;
+    max-width:16ch;
+  }
+  @keyframes titleGlow{
+    0%,100%{ filter:drop-shadow(0 0 6px rgba(212,175,55,.25)); }
+    50%{ filter:drop-shadow(0 0 22px rgba(212,175,55,.45)); }
+  }
+
+  .hero-sub{
+    margin-top:1.6rem;
+    font-family:var(--sans);
+    font-size:clamp(.85rem, 2.6vw, 1.1rem);
+    letter-spacing:.06em;
+    color:var(--ink-dim);
+    max-width:34ch;
+  }
+
+  .divider{
+    width:52px; height:1px;
+    background:linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin:2.2rem auto;
+  }
+
+  .cta-btn{
+    position:relative;
+    margin-top:1.6rem;
+    padding:1.1rem 2.6rem;
+    font-family:var(--sans);
+    font-size:.85rem;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+    color:var(--void);
+    background:linear-gradient(135deg, var(--gold-pale), var(--gold) 60%, var(--gold-deep));
+    border:none;
+    border-radius:2px;
+    cursor:pointer;
+    overflow:hidden;
+    box-shadow:0 0 0 1px rgba(212,175,55,.4), 0 10px 40px -8px rgba(212,175,55,.5);
+    animation: pulseGlow 3s ease-in-out infinite;
+    transition:transform .35s ease, box-shadow .35s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .cta-btn:hover, .cta-btn:focus-visible{
+    transform:translateY(-3px);
+    box-shadow:0 0 0 1px rgba(212,175,55,.6), 0 16px 50px -6px rgba(212,175,55,.7);
+  }
+  .cta-btn:active{ transform:translateY(0) scale(.98); }
+  @keyframes pulseGlow{
+    0%,100%{ box-shadow:0 0 0 1px rgba(212,175,55,.4), 0 10px 40px -8px rgba(212,175,55,.45); }
+    50%{ box-shadow:0 0 0 1px rgba(212,175,55,.6), 0 10px 55px -4px rgba(212,175,55,.75); }
+  }
+
+  .scroll-hint{
+    position:absolute; bottom:6vh; left:50%; transform:translateX(-50%);
+    font-size:.65rem; letter-spacing:.3em; text-transform:uppercase;
+    color:var(--gold-deep);
+    opacity:.7;
+    animation: bob 2.4s ease-in-out infinite;
+  }
+  @keyframes bob{ 0%,100%{ transform:translate(-50%,0);} 50%{ transform:translate(-50%,8px);} }
+
+  /* ============ LETTER SECTION ============ */
+  #letterSection{ display:none; }
+  #letterSection.show{ display:flex; }
+
+  .envelope-wrap{
+    perspective:1400px;
+    width:min(340px, 80vw);
+    aspect-ratio:3/2;
+    margin-bottom:1rem;
+  }
+  .envelope{
+    position:relative; width:100%; height:100%;
+    animation: envFloat 4s ease-in-out infinite;
+  }
+  @keyframes envFloat{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(-10px);} }
+
+  .envelope-body{
+    position:absolute; inset:0;
+    background:linear-gradient(160deg, #17131a, #0a080c);
+    border:1px solid rgba(212,175,55,.35);
+    border-radius:6px;
+    box-shadow:0 20px 60px -10px rgba(0,0,0,.7), 0 0 40px -10px rgba(212,175,55,.25);
+  }
+  .envelope-flap{
+    position:absolute; top:0; left:0; width:100%; height:52%;
+    background:linear-gradient(160deg, #1c1720, #0c090e);
+    clip-path:polygon(0 0, 100% 0, 50% 100%);
+    border-bottom:1px solid rgba(212,175,55,.25);
+    transform-origin:top;
+    transition:transform 1.1s cubic-bezier(.6,-0.2,.3,1.3);
+    z-index:3;
+  }
+  .envelope.open .envelope-flap{ transform:rotateX(180deg); }
+  .envelope-seal{
+    position:absolute; top:44%; left:50%; transform:translate(-50%,-50%);
+    width:46px; height:46px; border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-pale), var(--gold) 55%, var(--gold-deep));
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; z-index:4;
+    box-shadow:0 0 22px rgba(212,175,55,.6);
+    transition:opacity .4s ease, transform .4s ease;
+  }
+  .envelope.open .envelope-seal{ opacity:0; transform:translate(-50%,-50%) scale(.4); }
+
+  .open-instruction{
+    font-size:.72rem; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--gold-deep); margin-top:1.6rem; cursor:pointer;
+    animation: fadePulse 2.2s ease-in-out infinite;
+  }
+  @keyframes fadePulse{ 0%,100%{opacity:.55;} 50%{opacity:1;} }
+
+  .letter-card{
+    display:none;
+    max-width:600px;
+    width:92vw;
+    background:linear-gradient(180deg, rgba(20,17,14,.75), rgba(10,8,7,.85));
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(212,175,55,.3);
+    border-radius:10px;
+    padding:clamp(1.8rem, 5vw, 3.2rem);
+    box-shadow:0 30px 90px -20px rgba(0,0,0,.8), 0 0 60px -15px rgba(212,175,55,.2);
+    text-align:left;
+  }
+  .letter-card.show{ display:block; animation: letterIn 1s ease forwards; }
+  @keyframes letterIn{
+    from{ opacity:0; transform:translateY(24px) scale(.97); }
+    to{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .letter-heading{
+    font-family:var(--serif); font-style:italic;
+    font-size:clamp(1.3rem,4vw,1.7rem);
+    color:var(--gold-pale);
+    margin-bottom:1.4rem;
+    text-align:center;
+  }
+  .letter-body p{
+    font-family:var(--serif);
+    font-size:clamp(.98rem, 2.6vw, 1.12rem);
+    line-height:1.85;
+    color:var(--ink);
+    margin-bottom:1.1rem;
+    opacity:0;
+    transform:translateY(10px);
+  }
+  .letter-body p.reveal{
+    animation: pReveal .9s ease forwards;
+  }
+  @keyframes pReveal{ to{ opacity:1; transform:translateY(0);} }
+
+  .letter-sign{
+    margin-top:1.6rem;
+    text-align:right;
+    font-family:var(--serif); font-style:italic;
+    font-size:1.15rem;
+    color:var(--gold);
+  }
+
+  .continue-btn{
+    display:none;
+    margin:2.4rem auto 0;
+  }
+  .continue-btn.show{ display:inline-block; animation:fadeUp 1s ease forwards; }
+
+  /* ============ CELEBRATION ============ */
+  #celebration{ display:none; }
+  #celebration.show{ display:flex; }
+
+  .counter-label{
+    font-family:var(--sans);
+    font-size:.75rem;
+    letter-spacing:.4em;
+    text-transform:uppercase;
+    color:var(--gold-deep);
+    margin-bottom:1rem;
+  }
+  .counter-number{
+    font-family:var(--serif);
+    font-size:clamp(3.4rem, 18vw, 8rem);
+    line-height:1;
+    background:linear-gradient(180deg, var(--gold-pale), var(--gold) 60%, var(--gold-deep));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 0 30px rgba(212,175,55,.4));
+    font-variant-numeric:tabular-nums;
+  }
+  .counter-caption{
+    margin-top:.6rem;
+    font-family:var(--serif); font-style:italic;
+    font-size:clamp(1rem, 3vw, 1.3rem);
+    color:var(--ink-dim);
+  }
+
+  .final-message{
+    margin-top:3.4rem;
+    font-family:var(--serif);
+    font-size:clamp(2rem, 8vw, 3.6rem);
+    color:var(--gold-pale);
+    text-shadow:0 0 40px rgba(212,175,55,.5);
+    animation: finalGlow 3s ease-in-out infinite;
+  }
+  @keyframes finalGlow{
+    0%,100%{ filter:drop-shadow(0 0 10px rgba(212,175,55,.35)); }
+    50%{ filter:drop-shadow(0 0 34px rgba(212,175,55,.65)); }
+  }
+
+  .names-tag{
+    margin-top:1.6rem;
+    font-size:.8rem; letter-spacing:.2em; text-transform:uppercase;
+    color:var(--ink-dim);
+  }
+  .names-tag b{ color:var(--gold); font-weight:600; }
+
+  /* ============ FOOTER ============ */
+  footer{
+    position:relative; z-index:2;
+    padding:3rem 6vw 3.4rem;
+    text-align:center;
+    font-size:.8rem;
+    letter-spacing:.08em;
+    color:var(--ink-dim);
+    border-top:1px solid rgba(212,175,55,.15);
+  }
+  footer b{ color:var(--gold); }
+
+  /* floating hearts */
+  .fheart{
+    position:absolute;
+    bottom:-10%;
+    color:var(--gold);
+    opacity:.75;
+    filter:drop-shadow(0 0 6px rgba(212,175,55,.6));
+    animation-name: floatUp;
+    animation-timing-function:ease-in;
+    animation-iteration-count:infinite;
+    will-change:transform, opacity;
+  }
+  @keyframes floatUp{
+    0%{ transform:translateY(0) translateX(0) rotate(0deg); opacity:0; }
+    10%{ opacity:.85; }
+    90%{ opacity:.6; }
+    100%{ transform:translateY(-115vh) translateX(var(--drift, 30px)) rotate(25deg); opacity:0; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="skyCanvas"></canvas>
+<div id="heartsLayer"></div>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ================= LOADER ================= -->
+<div id="loader">
+  <div class="loader-glyph">💛</div>
+  <div class="loader-names">Safeer 🤝 Alina Bestie</div>
+  <div class="loader-sub">One Year of Friendship</div>
+  <div class="loader-bar-track"><div class="loader-bar-fill"></div></div>
+</div>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section id="hero">
+    <div class="eyebrow">A Small Surprise</div>
+    <h1 class="hero-title">Welcome Alina Bestie 💛</h1>
+    <p class="hero-sub">Celebrating One Beautiful Year of TikTok Friendship</p>
+    <div class="divider"></div>
+    <button class="cta-btn" id="openBtn">Open Your Surprise 🎁</button>
+    <div class="scroll-hint">Tap to Begin</div>
+  </section>
+
+  <!-- ================= LETTER ================= -->
+  <section id="letterSection">
+    <div class="envelope-wrap">
+      <div class="envelope" id="envelope">
+        <div class="envelope-body"></div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-seal">💛</div>
+      </div>
+    </div>
+    <div class="open-instruction" id="openInstruction">Tap the Envelope</div>
+
+    <div class="letter-card" id="letterCard">
+      <div class="letter-heading">Dear Alina Bestie 💛,</div>
+      <div class="letter-body" id="letterBody">
+        <p>Today marks one beautiful year of our TikTok friendship.</p>
+        <p>It has been 365 days filled with smiles, conversations, laughter, and unforgettable memories.</p>
+        <p>Thank you for being such an amazing bestie.</p>
+        <p>No matter where life takes us, I'll always appreciate this friendship.</p>
+        <p>Happy 1 Year Friendversary.</p>
+        <p><em>Besties Boo For Freakin' Life 💛✨</em></p>
+      </div>
+      <div class="letter-sign">— Safeer</div>
+      <button class="cta-btn continue-btn" id="continueBtn">Continue ✨</button>
+    </div>
+  </section>
+
+  <!-- ================= CELEBRATION ================= -->
+  <section id="celebration">
+    <div class="counter-label">Days of Friendship</div>
+    <div class="counter-number" id="counterNum">0</div>
+    <div class="counter-caption">and counting, forever 💛</div>
+    <div class="final-message">Forever Besties 💛</div>
+    <div class="names-tag"><b>Safeer</b> &nbsp;🤝&nbsp; <b>Alina Bestie</b></div>
+  </section>
+</main>
+
+<footer>Made with ❤️ by Safeer</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- STARFIELD ---------- */
+  var skyCanvas = document.getElementById('skyCanvas');
+  var ctx = skyCanvas.getContext('2d');
+  var stars = [];
+  var W, H, DPR;
+
+  function resizeCanvas(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    skyCanvas.width = W * DPR; skyCanvas.height = H * DPR;
+    skyCanvas.style.width = W + 'px'; skyCanvas.style.height = H + 'px';
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    buildStars();
+  }
+
+  function buildStars(){
+    var count = Math.floor((W*H) / 6000);
+    count = Math.max(80, Math.min(count, 260));
+    stars = [];
+    for(var i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*W,
+        y: Math.random()*H*0.9,
+        r: Math.random()*1.4 + 0.3,
+        baseA: Math.random()*0.6 + 0.25,
+        speed: Math.random()*0.02 + 0.005,
+        phase: Math.random()*Math.PI*2
+      });
+    }
+  }
+
+  var confettiCanvas = document.getElementById('confettiCanvas');
+  var cctx = confettiCanvas.getContext('2d');
+  function resizeConfetti(){
+    confettiCanvas.width = window.innerWidth * DPR;
+    confettiCanvas.height = window.innerHeight * DPR;
+    confettiCanvas.style.width = window.innerWidth + 'px';
+    confettiCanvas.style.height = window.innerHeight + 'px';
+    cctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+
+  window.addEventListener('resize', function(){ resizeCanvas(); resizeConfetti(); });
+  resizeCanvas(); resizeConfetti();
+
+  var t = 0;
+  function drawStars(){
+    ctx.clearRect(0,0,W,H);
+    t += 0.016;
+    for(var i=0;i<stars.length;i++){
+      var s = stars[i];
+      var tw = Math.sin(t*(s.speed*40) + s.phase);
+      var a = s.baseA + tw*0.35;
+      if(a<0) a=0;
+      ctx.beginPath();
+      ctx.fillStyle = 'rgba(246,231,180,' + a.toFixed(3) + ')';
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fill();
+    }
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  /* ---------- FLOATING HEARTS ---------- */
+  var heartsLayer = document.getElementById('heartsLayer');
+  function spawnHeart(big){
+    var el = document.createElement('div');
+    el.className = 'fheart';
+    el.textContent = Math.random() > 0.5 ? '💛' : '✨';
+    var size = (big ? (14 + Math.random()*22) : (10 + Math.random()*14));
+    el.style.fontSize = size + 'px';
+    el.style.left = (Math.random()*100) + 'vw';
+    var dur = 7 + Math.random()*6;
+    el.style.setProperty('--drift', (Math.random()*80 - 40) + 'px');
+    el.style.animationDuration = dur + 's';
+    el.style.animationDelay = (Math.random()*2) + 's';
+    heartsLayer.appendChild(el);
+    setTimeout(function(){ el.remove(); }, (dur+2.5)*1000);
+  }
+
+  var heartInterval = setInterval(function(){ spawnHeart(false); }, 650);
+  spawnHeart(false); spawnHeart(false); spawnHeart(false);
+
+  /* ---------- LOADER ---------- */
+  var loader = document.getElementById('loader');
+  setTimeout(function(){
+    loader.classList.add('hide');
+  }, 5600);
+
+  /* ---------- HERO -> LETTER ---------- */
+  var openBtn = document.getElementById('openBtn');
+  var hero = document.getElementById('hero');
+  var letterSection = document.getElementById('letterSection');
+
+  openBtn.addEventListener('click', function(){
+    hero.classList.add('leaving');
+    setTimeout(function(){
+      hero.style.display = 'none';
+      letterSection.classList.add('show');
+      window.scrollTo({top:0, behavior:'instant' in window ? 'instant':'auto'});
+    }, 950);
+  });
+
+  /* ---------- ENVELOPE -> LETTER REVEAL ---------- */
+  var envelope = document.getElementById('envelope');
+  var openInstruction = document.getElementById('openInstruction');
+  var letterCard = document.getElementById('letterCard');
+  var continueBtn = document.getElementById('continueBtn');
+  var opened = false;
+
+  function openEnvelope(){
+    if(opened) return;
+    opened = true;
+    envelope.classList.add('open');
+    openInstruction.style.opacity = '0';
+    setTimeout(function(){
+      openInstruction.style.display = 'none';
+      document.querySelector('.envelope-wrap').style.display = 'none';
+      letterCard.classList.add('show');
+      revealParagraphs();
+    }, 750);
+  }
+  envelope.addEventListener('click', openEnvelope);
+  openInstruction.addEventListener('click', openEnvelope);
+
+  function revealParagraphs(){
+    var paras = document.querySelectorAll('#letterBody p');
+    paras.forEach(function(p, i){
+      setTimeout(function(){
+        p.classList.add('reveal');
+      }, 400 + i*550);
+    });
+    var totalDelay = 400 + paras.length*550 + 400;
+    setTimeout(function(){
+      continueBtn.classList.add('show');
+    }, totalDelay);
+  }
+
+  /* ---------- LETTER -> CELEBRATION ---------- */
+  var celebration = document.getElementById('celebration');
+  continueBtn.addEventListener('click', function(){
+    letterSection.classList.add('leaving-out');
+    letterSection.style.transition = 'opacity .8s ease';
+    letterSection.style.opacity = '0';
+    setTimeout(function(){
+      letterSection.style.display = 'none';
+      celebration.classList.add('show');
+      startCelebration();
+    }, 800);
+  });
+
+  /* ---------- COUNTER ---------- */
+  function animateCounter(){
+    var el = document.getElementById('counterNum');
+    var target = 365;
+    var start = null;
+    var duration = 1800;
+    function step(ts){
+      if(!start) start = 
